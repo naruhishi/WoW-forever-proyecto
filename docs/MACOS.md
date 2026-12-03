@@ -4,7 +4,7 @@ The native macOS client (`World of Warcraft Beta.app`, universal arm64 + x86_64)
 runtime, so unlike on Windows and Linux the launcher cannot write the server key into the running game, and the
 key store is not stored in clear in the binary. What the launcher does instead:
 
-1. **Game copy**: `_classic_beta_/World of Warcraft Forever.app` is a copy of the official app, re-signed ad hoc
+1. **Game copy**: `World of Warcraft Forever.app` in the game folder (`_forever_`, `_classic_beta_` before 70790) is a copy of the official app, re-signed ad hoc
    without the hardened runtime (original entitlements plus `get-task-allow`, `disable-library-validation`,
    `allow-dyld-environment-variables`). It is redone when the official executable changes (game update).
    The original app is never modified.

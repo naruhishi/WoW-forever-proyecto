@@ -7,10 +7,26 @@ set -euo pipefail
 WOW=/wow
 OUT=/opt/trinitycore/data
 BIN=/opt/trinitycore/bin
-PRODUCT="${CASC_PRODUCT:-wow_classic_beta}"
 
 if [ ! -f "$WOW/.build.info" ] || [ ! -d "$WOW/Data" ]; then
     echo "[extract] ERROR: $WOW must be the 'World of Warcraft' folder (with .build.info and Data). Check WOW_DIR in .env."
+    exit 1
+fi
+
+# CASC product: since 1.60.1.70790 the Forever client is its own product "wowf" (_forever_\Wow.exe); before that it was
+# the Classic beta "wow_classic_beta" (_classic_beta_\WowB.exe). CASC_PRODUCT forces one.
+PRODUCTS="$(tr -d '\r' < "$WOW/.build.info" | awk -F'|' '
+    NR == 1 { for (i = 1; i <= NF; i++) { split($i, h, "!"); if (h[1] == "Product") col = i }; next }
+    col { print $col }')"
+if [ -n "${CASC_PRODUCT:-}" ]; then
+    PRODUCT="$CASC_PRODUCT"
+elif echo "$PRODUCTS" | grep -qx wowf; then
+    PRODUCT=wowf
+elif echo "$PRODUCTS" | grep -qx wow_classic_beta; then
+    PRODUCT=wow_classic_beta
+else
+    echo "[extract] ERROR: no World of Warcraft Forever client (product wowf) in $WOW/.build.info (found: $(echo $PRODUCTS))."
+    echo "[extract] Install it with Battle.net, or set CASC_PRODUCT."
     exit 1
 fi
 

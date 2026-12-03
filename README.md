@@ -1,6 +1,6 @@
 # Forever
 
-A ready-to-run private server for the **World of Warcraft Forever** beta, client build **1.60.1.70450**, with an
+A ready-to-run private server for the **World of Warcraft Forever** beta (client 1.60.1, the builds Battle.net ships), with an
 account sign-up website and a launcher for Windows, Linux and macOS.
 
 I made it to play the free beta with my friends. It is built on the
@@ -27,8 +27,9 @@ a few fixes of my own found with packet logs.
 The launcher and the website are in English, French, Spanish and Portuguese (Latin America), following the system
 or browser language.
 
-**Requirements on the player side**: the game client in exactly build **1.60.1.70450** (World of Warcraft Forever
-beta, installed with Battle.net). Another build will not connect.
+**Requirements on the player side**: the World of Warcraft Forever client (1.60.1, installed with Battle.net, folder
+`_forever_`). Every build the forever branch knows is accepted (70755 to 71139 today); a build Battle.net ships later
+needs a rebuild of the server once the branch supports it (or `CLIENT_BUILDS` in `.env`, experimental).
 
 **No Blizzard assets**: this repository contains no game client, game data, artwork or logo (only screenshots of the
 game running on this server). The launcher and the website use neutral visuals drawn in CSS. The game data the
@@ -113,14 +114,17 @@ signed by Apple, so players run `xattr -cr "/Applications/Forever Launcher.app"`
 
 ## Good to know
 
-- **Fixes on top of the forever branch**: `docker/patches/` (friend list, party invites and names with surnames,
-  360 action bar slots for the gamepad bars), each described in [its README](docker/patches/README.md).
+- **Fixes on top of the forever branch**: `docker/patches/`, empty at the moment: the branch merged all of ours
+  (friend list, party invites and names with surnames, 360 action bar slots), see [its README](docker/patches/README.md).
+- **Gameplay** (quests, NPCs, classes, races, spells) comes from the forever branch and its database: rebuilding the
+  image (`docker compose build --no-cache`) brings in its latest fixes. Report gameplay bugs upstream with the quest,
+  NPC or spell id.
 - **Config overrides**: `Key = Value` lines in `overrides/worldserver.conf` or `overrides/bnetserver.conf`.
 - **Update**: `docker compose build --no-cache && docker compose up -d`; new SQL updates are applied on start.
   If the branch merges one of the patches, the build stops at that patch: delete it.
 - **Using an AI assistant**: [AGENTS.md](AGENTS.md) explains the project and the steps to it.
-- **Newer game client**: set `CLIENT_BUILD` in `.env` to the new build number (experimental until the branch
-  supports it).
+- **Newer game client**: rebuild the image first (the branch adds each new Battle.net build within days). Until then,
+  `CLIENT_BUILDS=<build>` in `.env` lets it in (experimental: the protocol may have changed).
 
 ## License
 
